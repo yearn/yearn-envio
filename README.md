@@ -74,36 +74,6 @@ Deploying this schema/config change requires the normal database reset and
 backfill; verify deployment, report, management, and shutdown coverage at a fixed
 block.
 
-### InfiniFi risk events
-
-`InfinifiRiskEvent` contains Ethereum loss-waterfall, oracle, and Outland
-updates, the unwind lifecycle, direct Core role grants and revocations,
-siUSD vault and Gateway pause/unpause, emergency withdrawals, and escrow cash
-and custody events.
-Each row keeps the emitter and block, transaction, and log provenance.
-Accounting, PortalHub, and FarmRegistry scope dynamically registered emitters.
-The role handlers skip execution by the seven-day governance and 90-day INFI
-timelocks, as well as changes to the INFI governance-token admin, minter, and
-burner roles. Gateway AddressSet, RoleAdminChanged, and INFI transfers are outside
-this stream. The loss and price handlers retain nonzero losses and prices
-below par.
-
-Run `node bin/prepare-infinifi.mjs` with `ENVIO_RPC_URL_ETHEREUM` set
-when preparing the indexer deployment. It reads current maturity escrows,
-the active iUSD oracle, and registered Outland vaults at one Ethereum block.
-Set all four emitted environment settings in the indexer. The start block is
-the next block after the snapshot, so the indexer starts with future InfiniFi
-events. Keep the same settings on restarts so indexing resumes from its
-checkpoint. The InfiniFi subscriptions stay dormant without a configured
-start block.
-
-Later `FarmsAdded` events register new maturity escrows. Solidity logs the
-indexed address array as a hash, so the handler reads the registry and escrow
-pointers at the event block. The RPC must serve state at the blocks being
-processed. An archive endpoint is useful if the indexer falls behind the
-provider's retained state. Local use also accepts `ENVIO_RPC_URL` when it
-points to Ethereum.
-
 ### Environment Variables
 
 Copy `.env.example` to `.env` and fill in values as needed:

@@ -2,7 +2,16 @@ import { indexer } from "envio";
 import type { InfinifiRiskEvent } from "envio";
 import { keccak256, toHex, zeroAddress } from "viem";
 import { eventCore } from "../eventCore.js";
-import { FARM_REGISTRY, escrowsAt } from "./FarmRegistry.js";
+import {
+  ESCROW_DIRECTORY_ID,
+  configuredEscrowAddresses,
+  directoryValue,
+  escrowIsWatched,
+  escrowStatusUpdates,
+  normalizeAddress,
+  rememberedEscrowAddresses,
+} from "./escrowSet.js";
+import { FARM_REGISTRY, escrowsAt, isMaturityFarmType } from "./FarmRegistry.js";
 
 const TIMELOCK_ROLE_SENDERS = new Set([
   "0x3d18480cc32b6ab3b833dcabd80e76cfd41c48a9", // 7-day governance timelock
@@ -96,9 +105,54 @@ indexer.onEvent({ contract: "InfinifiOutlandVault", event: "PortalUpdate" }, asy
   context.InfinifiRiskEvent.set(riskEvent(event, "PortalUpdate", PORTAL_HUB, { oldAssets, newAssets }));
 });
 
+type EscrowSetContext = {
+  InfinifiEscrowDirectory: {
+    get: (id: string) => Promise<{ addresses: string } | undefined>;
+    set: (row: { id: string; addresses: string }) => void;
+  };
+  InfinifiEscrowStatus: {
+    get: (id: string) => Promise<{ active: boolean } | undefined>;
+    set: (row: { id: string; active: boolean }) => void;
+  };
+};
+
+async function syncEscrowSet(blockNumber: bigint, farmType: bigint | number, context: EscrowSetContext): Promise<void> {
+  if (!isMaturityFarmType(farmType)) return;
+  const current = await escrowsAt(blockNumber, farmType);
+  const directory = await context.InfinifiEscrowDirectory.get(ESCROW_DIRECTORY_ID);
+  const updates = escrowStatusUpdates(
+    [...configuredEscrowAddresses(), ...rememberedEscrowAddresses(directory?.addresses)],
+    current,
+  );
+  for (const update of updates) context.InfinifiEscrowStatus.set(update);
+  context.InfinifiEscrowDirectory.set({
+    id: ESCROW_DIRECTORY_ID,
+    addresses: directoryValue(updates.map((update) => update.id)),
+  });
+}
+
+async function recordEscrow(
+  event: Parameters<typeof eventCore>[0],
+  context: EscrowSetContext & { InfinifiRiskEvent: { set: (row: InfinifiRiskEvent) => void } },
+  eventName: string,
+  values: Pick<Partial<InfinifiRiskEvent>, "amount" | "oldAssets" | "newAssets">,
+): Promise<void> {
+  const status = await context.InfinifiEscrowStatus.get(normalizeAddress(event.srcAddress));
+  if (!escrowIsWatched(status)) return;
+  context.InfinifiRiskEvent.set(riskEvent(event, eventName, FARM_REGISTRY, values));
+}
+
 indexer.contractRegister({ contract: "InfinifiFarmRegistry", event: "FarmsAdded" }, async ({ event, context }) => {
   const escrows = await escrowsAt(BigInt(event.block.number), event.params.farmType);
   for (const escrow of escrows) context.chain.InfinifiEscrow.add(escrow);
+});
+
+indexer.onEvent({ contract: "InfinifiFarmRegistry", event: "FarmsAdded" }, async ({ event, context }) => {
+  await syncEscrowSet(BigInt(event.block.number), event.params.farmType, context);
+});
+
+indexer.onEvent({ contract: "InfinifiFarmRegistry", event: "FarmsRemoved" }, async ({ event, context }) => {
+  await syncEscrowSet(BigInt(event.block.number), event.params.farmType, context);
 });
 
 indexer.onEvent({ contract: "InfinifiCore", event: "RoleGranted" }, async ({ event, context }) => {
@@ -130,22 +184,22 @@ indexer.onEvent({ contract: "InfinifiPausable", event: "Unpaused" }, async ({ ev
 });
 
 indexer.onEvent({ contract: "InfinifiEscrow", event: "TokensSent" }, async ({ event, context }) => {
-  context.InfinifiRiskEvent.set(riskEvent(event, "TokensSent", FARM_REGISTRY, { amount: event.params.amount }));
+  await recordEscrow(event, context, "TokensSent", { amount: event.params.amount });
 });
 
 indexer.onEvent({ contract: "InfinifiEscrow", event: "TokensWithdrawn" }, async ({ event, context }) => {
-  context.InfinifiRiskEvent.set(riskEvent(event, "TokensWithdrawn", FARM_REGISTRY, { amount: event.params.amount }));
+  await recordEscrow(event, context, "TokensWithdrawn", { amount: event.params.amount });
 });
 
 indexer.onEvent({ contract: "InfinifiEscrow", event: "TotalAssetsUpdated" }, async ({ event, context }) => {
   const { oldAssets, newAssets } = event.params;
-  context.InfinifiRiskEvent.set(riskEvent(event, "TotalAssetsUpdated", FARM_REGISTRY, { oldAssets, newAssets }));
+  await recordEscrow(event, context, "TotalAssetsUpdated", { oldAssets, newAssets });
 });
 
 indexer.onEvent({ contract: "InfinifiEscrow", event: "CallSuccess" }, async ({ event, context }) => {
-  context.InfinifiRiskEvent.set(riskEvent(event, "CallSuccess", FARM_REGISTRY, {}));
+  await recordEscrow(event, context, "CallSuccess", {});
 });
 
 indexer.onEvent({ contract: "InfinifiEscrow", event: "WhitelistUpdated" }, async ({ event, context }) => {
-  context.InfinifiRiskEvent.set(riskEvent(event, "WhitelistUpdated", FARM_REGISTRY, {}));
+  await recordEscrow(event, context, "WhitelistUpdated", {});
 });

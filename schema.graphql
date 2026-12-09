@@ -1252,6 +1252,19 @@ type InfinifiRiskEvent {
   positionTimestamp: BigInt
 }
 
+# Current maturity-escrow membership. This is not a history of FarmsRemoved.
+# A missing status row means the deployment snapshot is still in force.
+type InfinifiEscrowStatus {
+  id: ID!
+  active: Boolean!
+}
+
+# Every escrow address whose status has been written, so a later removal can turn it off.
+type InfinifiEscrowDirectory {
+  id: ID!
+  addresses: String!
+}
+
 type ThreeJaneBorrowerMarket {
   id: ID!
   morphoCreditAddress: String! @index

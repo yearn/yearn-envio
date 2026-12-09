@@ -86,6 +86,7 @@ Copy `.env.example` to `.env` and fill in values as needed:
 - `ENVIO_THROTTLE_LIVE_METRICS_BENCHMARK_INTERVAL_MILLIS=1000`
 - `ENVIO_THROTTLE_JSON_FILE_BENCHMARK_INTERVAL_MILLIS=500`
 - `RPC_URL` (global override), or chain-specific `RPC_URL_ETHEREUM`, `RPC_URL_BASE`, `RPC_URL_ARBITRUM`, `RPC_URL_POLYGON`
+- `ENVIO_RPC_URL_ETHEREUM` for the running InfiniFi indexer. `bin/prepare-infinifi.mjs` prints the snapshot, and the process also needs this URL afterwards so a new maturity farm can be resolved at its `FarmsAdded` block.
 
 ### Render
 

@@ -1,14 +1,18 @@
 import { indexer } from "envio";
 import type { InfinifiRiskEvent } from "envio";
-import { zeroAddress } from "viem";
+import { keccak256, toHex, zeroAddress } from "viem";
 import { eventCore } from "../eventCore.js";
-import { FARM_REGISTRY, farmsAt } from "./FarmRegistry.js";
+import { FARM_REGISTRY, escrowsAt } from "./FarmRegistry.js";
 
 const TIMELOCK_ROLE_SENDERS = new Set([
   "0x3d18480cc32b6ab3b833dcabd80e76cfd41c48a9", // 7-day governance timelock
   "0xee529a21cea25efdf527e85bb4c597603e14ccfc", // 90-day governance-token timelock
 ]);
 
+const INFI_TOKEN_ROLES = new Set(
+  ["GOVERNANCE_TOKEN_ADMIN", "GOVERNANCE_TOKEN_MINTER", "GOVERNANCE_TOKEN_BURNER"]
+    .map((role) => keccak256(toHex(role)).toLowerCase()),
+);
 const PAR_PRICE = 10n ** 18n;
 const IUSD = "0x48f9e38f3070ad8945dfeae3fa70987722e3d89c";
 const ACCOUNTING = "0x7A5C5dbA4fbD0e1e1A2eCDBe752fAe55f6E842B3";
@@ -93,21 +97,23 @@ indexer.onEvent({ contract: "InfinifiOutlandVault", event: "PortalUpdate" }, asy
 });
 
 indexer.contractRegister({ contract: "InfinifiFarmRegistry", event: "FarmsAdded" }, async ({ event, context }) => {
-  const { farms, escrows } = await farmsAt(BigInt(event.block.number), event.params.farmType);
-  for (const farm of farms) context.chain.InfinifiPausable.add(farm);
-  for (const escrow of escrows) {
-    context.chain.InfinifiEscrow.add(escrow);
-    context.chain.InfinifiPausable.add(escrow);
-  }
+  const escrows = await escrowsAt(BigInt(event.block.number), event.params.farmType);
+  for (const escrow of escrows) context.chain.InfinifiEscrow.add(escrow);
 });
 
 indexer.onEvent({ contract: "InfinifiCore", event: "RoleGranted" }, async ({ event, context }) => {
-  if (TIMELOCK_ROLE_SENDERS.has(event.params.sender.toLowerCase())) return;
+  if (
+    TIMELOCK_ROLE_SENDERS.has(event.params.sender.toLowerCase()) ||
+    INFI_TOKEN_ROLES.has(event.params.role.toLowerCase())
+  ) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "RoleGranted", event.srcAddress, {}));
 });
 
 indexer.onEvent({ contract: "InfinifiCore", event: "RoleRevoked" }, async ({ event, context }) => {
-  if (TIMELOCK_ROLE_SENDERS.has(event.params.sender.toLowerCase())) return;
+  if (
+    TIMELOCK_ROLE_SENDERS.has(event.params.sender.toLowerCase()) ||
+    INFI_TOKEN_ROLES.has(event.params.role.toLowerCase())
+  ) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "RoleRevoked", event.srcAddress, {}));
 });
 
@@ -116,11 +122,11 @@ indexer.onEvent({ contract: "InfinifiEmergencyWithdrawal", event: "EmergencyWith
 });
 
 indexer.onEvent({ contract: "InfinifiPausable", event: "Paused" }, async ({ event, context }) => {
-  context.InfinifiRiskEvent.set(riskEvent(event, "Paused", FARM_REGISTRY, {}));
+  context.InfinifiRiskEvent.set(riskEvent(event, "Paused", event.srcAddress, {}));
 });
 
 indexer.onEvent({ contract: "InfinifiPausable", event: "Unpaused" }, async ({ event, context }) => {
-  context.InfinifiRiskEvent.set(riskEvent(event, "Unpaused", FARM_REGISTRY, {}));
+  context.InfinifiRiskEvent.set(riskEvent(event, "Unpaused", event.srcAddress, {}));
 });
 
 indexer.onEvent({ contract: "InfinifiEscrow", event: "TokensSent" }, async ({ event, context }) => {

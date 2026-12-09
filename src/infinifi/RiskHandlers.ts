@@ -1,11 +1,15 @@
 import { indexer } from "envio";
 import type { InfinifiRiskEvent } from "envio";
-import { keccak256, toHex, zeroAddress } from "viem";
+import { zeroAddress } from "viem";
 import { eventCore } from "../eventCore.js";
 import { FARM_REGISTRY, farmsAt } from "./FarmRegistry.js";
 
-const LOCKING_CONTROLLER_NAME = keccak256(toHex("lockingController"));
+const TIMELOCK_ROLE_SENDERS = new Set([
+  "0x3d18480cc32b6ab3b833dcabd80e76cfd41c48a9", // 7-day governance timelock
+  "0xee529a21cea25efdf527e85bb4c597603e14ccfc", // 90-day governance-token timelock
+]);
 
+const PAR_PRICE = 10n ** 18n;
 const IUSD = "0x48f9e38f3070ad8945dfeae3fa70987722e3d89c";
 const ACCOUNTING = "0x7A5C5dbA4fbD0e1e1A2eCDBe752fAe55f6E842B3";
 const PORTAL_HUB = "0x13025F34C1ec2A16bF68f3a3c4e986a3E85CED61";
@@ -42,10 +46,12 @@ indexer.contractRegister({ contract: "InfinifiAccounting", event: "OracleSet" },
 });
 
 indexer.onEvent({ contract: "InfinifiLockingController", event: "LossesApplied" }, async ({ event, context }) => {
+  if (event.params.amount === 0n) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "LossesApplied", event.srcAddress, { amount: event.params.amount }));
 });
 
 indexer.onEvent({ contract: "InfinifiUnwindingModule", event: "CriticalLoss" }, async ({ event, context }) => {
+  if (event.params.amount === 0n) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "CriticalLoss", event.srcAddress, { amount: event.params.amount }));
 });
 
@@ -72,10 +78,12 @@ indexer.onEvent({ contract: "InfinifiUnwindingModule", event: "Withdrawal" }, as
 
 indexer.onEvent({ contract: "InfinifiStakedToken", event: "VaultLoss" }, async ({ event, context }) => {
   const { epoch, assets } = event.params;
+  if (assets === 0n) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "VaultLoss", event.srcAddress, { epoch, amount: assets }));
 });
 
 indexer.onEvent({ contract: "InfinifiPriceOracle", event: "PriceSet" }, async ({ event, context }) => {
+  if (event.params.price >= PAR_PRICE) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "PriceSet", ACCOUNTING, { price: event.params.price }));
 });
 
@@ -94,31 +102,17 @@ indexer.contractRegister({ contract: "InfinifiFarmRegistry", event: "FarmsAdded"
 });
 
 indexer.onEvent({ contract: "InfinifiCore", event: "RoleGranted" }, async ({ event, context }) => {
+  if (TIMELOCK_ROLE_SENDERS.has(event.params.sender.toLowerCase())) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "RoleGranted", event.srcAddress, {}));
 });
 
 indexer.onEvent({ contract: "InfinifiCore", event: "RoleRevoked" }, async ({ event, context }) => {
+  if (TIMELOCK_ROLE_SENDERS.has(event.params.sender.toLowerCase())) return;
   context.InfinifiRiskEvent.set(riskEvent(event, "RoleRevoked", event.srcAddress, {}));
-});
-
-indexer.onEvent({ contract: "InfinifiCore", event: "RoleAdminChanged" }, async ({ event, context }) => {
-  context.InfinifiRiskEvent.set(riskEvent(event, "RoleAdminChanged", event.srcAddress, {}));
-});
-
-indexer.onEvent({ contract: "InfinifiGateway", event: "AddressSet" }, async ({ event, context }) => {
-  if (event.params.name.toLowerCase() === LOCKING_CONTROLLER_NAME) {
-    context.InfinifiRiskEvent.set(riskEvent(event, "AddressSet", event.srcAddress, {}));
-  }
 });
 
 indexer.onEvent({ contract: "InfinifiEmergencyWithdrawal", event: "EmergencyWithdraw" }, async ({ event, context }) => {
   context.InfinifiRiskEvent.set(riskEvent(event, "EmergencyWithdraw", event.srcAddress, { amount: event.params.amount }));
-});
-
-indexer.onEvent({ contract: "InfinifiGovernanceToken", event: "Transfer" }, async ({ event, context }) => {
-  if (event.params.from === zeroAddress) {
-    context.InfinifiRiskEvent.set(riskEvent(event, "Transfer", event.srcAddress, { amount: event.params.value }));
-  }
 });
 
 indexer.onEvent({ contract: "InfinifiPausable", event: "Paused" }, async ({ event, context }) => {

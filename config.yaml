@@ -187,23 +187,14 @@ contracts:
     events:
       - event: "RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)"
       - event: "RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender)"
-      - event: "RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole)"
   - name: InfinifiFarmRegistry
     handler: src/infinifi/RiskHandlers.ts
     events:
       - event: "FarmsAdded(uint256 indexed timestamp, uint256 farmType, address[] indexed farms)"
-  - name: InfinifiGateway
-    handler: src/infinifi/RiskHandlers.ts
-    events:
-      - event: "AddressSet(uint256 timestamp, string indexed name, address newAddress)"
   - name: InfinifiEmergencyWithdrawal
     handler: src/infinifi/RiskHandlers.ts
     events:
       - event: "EmergencyWithdraw(uint256 indexed timestamp, address farm, uint256 amount)"
-  - name: InfinifiGovernanceToken
-    handler: src/infinifi/RiskHandlers.ts
-    events:
-      - event: "Transfer(address indexed from, address indexed to, uint256 value)"
   - name: InfinifiPausable
     handler: src/infinifi/RiskHandlers.ts
     events:
@@ -1136,18 +1127,10 @@ chains:
         start_block: 22540390
         address:
           - "0xF5f2718708f471e43968271956CC01aaA8c46119"
-      - name: InfinifiGateway
-        start_block: 22540390
-        address:
-          - "0x3f04b65Ddbd87f9CE0A2e7Eb24d80e7fb87625b5"
       - name: InfinifiEmergencyWithdrawal
         start_block: 22540390
         address:
           - "0xa406aFC7967C63C5c454AD1f0e0dB9a761fe26e9"
-      - name: InfinifiGovernanceToken
-        start_block: 22540390
-        address:
-          - "0xf40C07D7cd45F291B93cA674Db66a15C8a98957E"
       - name: InfinifiPausable
         start_block: 22540390
         address:

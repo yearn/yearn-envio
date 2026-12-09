@@ -77,10 +77,14 @@ block.
 ### InfiniFi risk events
 
 `InfinifiRiskEvent` contains Ethereum loss-waterfall, oracle, and Outland
-updates, the unwind lifecycle, Core roles, pause/unpause, emergency withdrawals,
-INFI mints, gateway controller changes, and escrow cash and custody events.
+updates, the unwind lifecycle, direct Core role grants and revocations,
+pause/unpause, emergency withdrawals, and escrow cash and custody events.
 Each row keeps the emitter and block, transaction, and log provenance.
 Accounting, PortalHub, and FarmRegistry scope dynamically registered emitters.
+The role handlers skip execution by the seven-day governance and 90-day INFI
+timelocks. Gateway AddressSet, RoleAdminChanged, and INFI transfers are outside
+this stream. The loss and price handlers retain nonzero losses and prices
+below par.
 
 Farm additions register pause and maturity escrow emitters dynamically. The
 registry event indexes its address array as a hash, so discovery reads the

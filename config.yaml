@@ -182,6 +182,34 @@ contracts:
       - event: "UpdateMinimumTotalIdle(uint256 minimum_total_idle)"
       - event: "UpdateProfitMaxUnlockTime(uint256 profit_max_unlock_time)"
       - event: "Shutdown()"
+  - name: InfinifiLockingController
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "LossesApplied(uint256 indexed timestamp, uint256 amount)"
+  - name: InfinifiUnwindingModule
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "CriticalLoss(uint256 indexed timestamp, uint256 amount)"
+  - name: InfinifiStakedToken
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "VaultLoss(uint256 indexed timestamp, uint256 epoch, uint256 assets)"
+  - name: InfinifiAccounting
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "OracleSet(uint256 indexed timestamp, address indexed asset, address oracle)"
+  - name: InfinifiPriceOracle
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "PriceSet(uint256 indexed timestamp, uint256 price)"
+  - name: InfinifiPortalHub
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "VaultSet(uint256 timestamp, uint256 chainId, address indexed vault)"
+  - name: InfinifiOutlandVault
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "PortalUpdate(uint256 indexed timestamp, uint256 oldAssets, uint256 newAssets)"
   - name: TimelockController
     handler: src/EventHandlers.ts
     events:
@@ -1062,6 +1090,35 @@ chains:
           - "0xFe8A3837cFf919C800bdC5d1ac6136F84497d679" # yvUNI - UNI yVault (retired) [hidden]
           - "0xfF11566C1Bfe3c625804c9cd707dD2f36797BF1D" # yvCurve-cvxPRISMA-f - Curve cvxPRISMA Factory yVault (retired)
           - "0xFffE4eE5D8BdFE534F6df350c36842be9652B0c5" # yvCurve-ynRWAx-OUSD-f - Curve ynRWAx-OUSD Factory yVault
+      - name: InfinifiLockingController
+        start_block: 22540390
+        address:
+          - "0x1d95cC100D6Cd9C7BbDbD7Cb328d99b3D6037fF7"
+      - name: InfinifiUnwindingModule
+        start_block: 22540451
+        address:
+          - "0x7092A43aE5407666C78dBEa657a1891f42b3dFcc"
+      - name: InfinifiStakedToken
+        start_block: 22540390
+        address:
+          - "0xDBDC1Ef57537E34680B898E1FEBD3D68c7389bCB"
+      - name: InfinifiAccounting
+        start_block: 22540390
+        address:
+          - "0x7A5C5dbA4fbD0e1e1A2eCDBe752fAe55f6E842B3"
+      - name: InfinifiPriceOracle
+        start_block: 22540390
+        address:
+          - "0x8ABc952f91dB6695E765744ae340BC5eA4B344c1"
+      - name: InfinifiPortalHub
+        start_block: 22540390
+        address:
+          - "0x13025F34C1ec2A16bF68f3a3c4e986a3E85CED61"
+      - name: InfinifiOutlandVault
+        start_block: 22540390
+        address:
+          - "0x4197F2ADFCe9fDeB36B02e96737Ddf646C841e45"
+          - "0x77776F422B7EB0A95ccD35fBd088A5957D4408eA"
       - name: TimelockController
         address:
           - "0xd8236031d8279d82e615af2bfab5fc0127a329ab" # CAP TimelockController

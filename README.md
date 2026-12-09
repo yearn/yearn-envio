@@ -74,6 +74,18 @@ Deploying this schema/config change requires the normal database reset and
 backfill; verify deployment, report, management, and shutdown coverage at a fixed
 block.
 
+### InfiniFi risk events
+
+`InfinifiRiskEvent` contains Ethereum loss-waterfall events, iUSD oracle price
+changes, and Outland vault updates. The indexer registers successor oracle and
+vault contracts from InfiniFi Accounting and PortalHub events. Each row keeps its
+actual emitter and block, transaction, and log provenance. For dynamically
+registered emitters, `scopeAddress` is the Accounting or PortalHub address.
+The monitoring consumer confirms the active oracle and vault at the event block.
+
+Deploy the schema and backfill the new event coverage before enabling the
+InfiniFi stream in monitoring. Historical rows are used for coverage verification.
+
 ### Environment Variables
 
 Copy `.env.example` to `.env` and fill in values as needed:

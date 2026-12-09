@@ -1121,9 +1121,6 @@ chains:
           - "0xfF11566C1Bfe3c625804c9cd707dD2f36797BF1D" # yvCurve-cvxPRISMA-f - Curve cvxPRISMA Factory yVault (retired)
           - "0xFffE4eE5D8BdFE534F6df350c36842be9652B0c5" # yvCurve-ynRWAx-OUSD-f - Curve ynRWAx-OUSD Factory yVault
       # Opt in with the deployment snapshot from bin/prepare-infinifi.mjs.
-      # Keep ENVIO_RPC_URL_ETHEREUM set on the running indexer. The process
-      # refuses to start without it, because a later FarmsAdded reads escrow()
-      # at that event's block.
       - name: InfinifiCore
         start_block: ${INFINIFI_EVENT_START_BLOCK:-2147483647}
         address:

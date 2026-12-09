@@ -20,7 +20,7 @@ const client = createPublicClient({
 // FarmsAdded indexes its dynamic address array as a hash. Read the actual registry at the event block.
 export async function escrowsAt(blockNumber: bigint, farmType: bigint) {
   if (farmType !== MATURITY_FARM_TYPE) return [];
-  if (!rpcUrl) throw new Error("Set ENVIO_RPC_URL_ETHEREUM to an Ethereum archive RPC for InfiniFi farm discovery");
+  if (!rpcUrl) throw new Error("Set ENVIO_RPC_URL_ETHEREUM to an Ethereum RPC that can read the block being indexed for InfiniFi farm discovery");
   const maturity = await client.readContract({
     address: FARM_REGISTRY, abi: registryAbi, functionName: "getTypeFarms", args: [MATURITY_FARM_TYPE], blockNumber,
   });

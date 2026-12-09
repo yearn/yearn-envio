@@ -88,14 +88,21 @@ burner roles. Gateway AddressSet, RoleAdminChanged, and INFI transfers are outsi
 this stream. The loss and price handlers retain nonzero losses and prices
 below par.
 
-Farm additions register maturity escrow emitters dynamically. The
-registry event indexes its address array as a hash, so discovery reads the
-registry and farm escrow pointers at the event block. Set
-`ENVIO_RPC_URL_ETHEREUM` to an Ethereum archive endpoint. Local indexers can also
-use `ENVIO_RPC_URL` when it points to Ethereum.
+Run `node bin/prepare-infinifi.mjs` with `ENVIO_RPC_URL_ETHEREUM` set
+when preparing the indexer deployment. It reads current maturity escrows,
+the active iUSD oracle, and registered Outland vaults at one Ethereum block.
+Set all four emitted environment settings in the indexer. The start block is
+the next block after the snapshot, so the indexer starts with future InfiniFi
+events. Keep the same settings on restarts so indexing resumes from its
+checkpoint. The InfiniFi subscriptions stay dormant without a configured
+start block.
 
-Deploy the schema and backfill the new event coverage before enabling the
-InfiniFi stream in monitoring. Historical rows are used for coverage verification.
+Later `FarmsAdded` events register new maturity escrows. Solidity logs the
+indexed address array as a hash, so the handler reads the registry and escrow
+pointers at the event block. The RPC must serve state at the blocks being
+processed. An archive endpoint is useful if the indexer falls behind the
+provider's retained state. Local use also accepts `ENVIO_RPC_URL` when it
+points to Ethereum.
 
 ### Environment Variables
 

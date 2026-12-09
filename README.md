@@ -76,12 +76,17 @@ block.
 
 ### InfiniFi risk events
 
-`InfinifiRiskEvent` contains Ethereum loss-waterfall events, iUSD oracle price
-changes, and Outland vault updates. The indexer registers successor oracle and
-vault contracts from InfiniFi Accounting and PortalHub events. Each row keeps its
-actual emitter and block, transaction, and log provenance. For dynamically
-registered emitters, `scopeAddress` is the Accounting or PortalHub address.
-The monitoring consumer confirms the active oracle and vault at the event block.
+`InfinifiRiskEvent` contains Ethereum loss-waterfall, oracle, and Outland
+updates, the unwind lifecycle, Core roles, pause/unpause, emergency withdrawals,
+INFI mints, gateway controller changes, and escrow cash and custody events.
+Each row keeps the emitter and block, transaction, and log provenance.
+Accounting, PortalHub, and FarmRegistry scope dynamically registered emitters.
+
+Farm additions register pause and maturity escrow emitters dynamically. The
+registry event indexes its address array as a hash, so discovery reads the
+registry and farm escrow pointers at the event block. Set
+`ENVIO_RPC_URL_ETHEREUM` to an Ethereum archive endpoint. Local indexers can also
+use `ENVIO_RPC_URL` when it points to Ethereum.
 
 Deploy the schema and backfill the new event coverage before enabling the
 InfiniFi stream in monitoring. Historical rows are used for coverage verification.

@@ -1248,6 +1248,8 @@ type InfinifiRiskEvent {
   oldAssets: BigInt
   newAssets: BigInt
   price: BigInt
+  account: String
+  positionTimestamp: BigInt
 }
 
 type ThreeJaneBorrowerMarket {

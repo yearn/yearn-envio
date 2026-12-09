@@ -182,6 +182,41 @@ contracts:
       - event: "UpdateMinimumTotalIdle(uint256 minimum_total_idle)"
       - event: "UpdateProfitMaxUnlockTime(uint256 profit_max_unlock_time)"
       - event: "Shutdown()"
+  - name: InfinifiCore
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)"
+      - event: "RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender)"
+      - event: "RoleAdminChanged(bytes32 indexed role, bytes32 indexed previousAdminRole, bytes32 indexed newAdminRole)"
+  - name: InfinifiFarmRegistry
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "FarmsAdded(uint256 indexed timestamp, uint256 farmType, address[] indexed farms)"
+  - name: InfinifiGateway
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "AddressSet(uint256 timestamp, string indexed name, address newAddress)"
+  - name: InfinifiEmergencyWithdrawal
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "EmergencyWithdraw(uint256 indexed timestamp, address farm, uint256 amount)"
+  - name: InfinifiGovernanceToken
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "Transfer(address indexed from, address indexed to, uint256 value)"
+  - name: InfinifiPausable
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "Paused(address account)"
+      - event: "Unpaused(address account)"
+  - name: InfinifiEscrow
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "TokensSent(uint256 indexed timestamp, address farm, address receiver, uint256 amount)"
+      - event: "TokensWithdrawn(uint256 indexed timestamp, address farm, address receiver, uint256 amount)"
+      - event: "TotalAssetsUpdated(uint256 indexed timestamp, address receiver, uint256 oldAssets, uint256 newAssets)"
+      - event: "CallSuccess(uint256 indexed timestamp, address target, bytes data)"
+      - event: "WhitelistUpdated(uint256 indexed timestamp, address target, bool enabled)"
   - name: InfinifiLockingController
     handler: src/infinifi/RiskHandlers.ts
     events:
@@ -190,6 +225,9 @@ contracts:
     handler: src/infinifi/RiskHandlers.ts
     events:
       - event: "CriticalLoss(uint256 indexed timestamp, uint256 amount)"
+      - event: "UnwindingStarted(uint256 indexed timestamp, address user, uint256 receiptTokens, uint32 unwindingEpochs, uint256 rewardWeight)"
+      - event: "UnwindingCanceled(uint256 indexed timestamp, address user, uint256 startUnwindingTimestamp, uint32 newUnwindingEpochs)"
+      - event: "Withdrawal(uint256 indexed timestamp, uint256 startUnwindingTimestamp, address user)"
   - name: InfinifiStakedToken
     handler: src/infinifi/RiskHandlers.ts
     events:
@@ -1090,6 +1128,43 @@ chains:
           - "0xFe8A3837cFf919C800bdC5d1ac6136F84497d679" # yvUNI - UNI yVault (retired) [hidden]
           - "0xfF11566C1Bfe3c625804c9cd707dD2f36797BF1D" # yvCurve-cvxPRISMA-f - Curve cvxPRISMA Factory yVault (retired)
           - "0xFffE4eE5D8BdFE534F6df350c36842be9652B0c5" # yvCurve-ynRWAx-OUSD-f - Curve ynRWAx-OUSD Factory yVault
+      - name: InfinifiCore
+        start_block: 22540390
+        address:
+          - "0xF6d48735EcCf12bDC1DF2674b1ce3fcb3bD25490"
+      - name: InfinifiFarmRegistry
+        start_block: 22540390
+        address:
+          - "0xF5f2718708f471e43968271956CC01aaA8c46119"
+      - name: InfinifiGateway
+        start_block: 22540390
+        address:
+          - "0x3f04b65Ddbd87f9CE0A2e7Eb24d80e7fb87625b5"
+      - name: InfinifiEmergencyWithdrawal
+        start_block: 22540390
+        address:
+          - "0xa406aFC7967C63C5c454AD1f0e0dB9a761fe26e9"
+      - name: InfinifiGovernanceToken
+        start_block: 22540390
+        address:
+          - "0xf40C07D7cd45F291B93cA674Db66a15C8a98957E"
+      - name: InfinifiPausable
+        start_block: 22540390
+        address:
+          - "0x1d95cC100D6Cd9C7BbDbD7Cb328d99b3D6037fF7"
+          - "0x7092A43aE5407666C78dBEa657a1891f42b3dFcc"
+          - "0xDBDC1Ef57537E34680B898E1FEBD3D68c7389bCB"
+          - "0x8ABc952f91dB6695E765744ae340BC5eA4B344c1"
+          - "0xCb1747E89a43DEdcF4A2b831a0D94859EFeC7601"
+          - "0xa406aFC7967C63C5c454AD1f0e0dB9a761fe26e9"
+          - "0xF5f2718708f471e43968271956CC01aaA8c46119"
+          - "0x3f04b65Ddbd87f9CE0A2e7Eb24d80e7fb87625b5"
+          - "0x49877d937B9a00d50557bdC3D87287b5c3a4C256"
+          - "0x0D5DBF208A9A7540018D204A9A0Ad08A091407E5"
+          - "0x90E91f5bfD9a0a4d925BF30b512add8cD2bbAE3b"
+      - name: InfinifiEscrow
+        start_block: 22540390
+        address: []
       - name: InfinifiLockingController
         start_block: 22540390
         address:

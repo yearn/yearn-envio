@@ -89,6 +89,8 @@ import type {
 } from "envio";
 import { getAddress } from "viem";
 import "./allocation/AllocationHandlers.js";
+import { scheduledMaturityEscrows } from "./infinifi/FarmRegistry.js";
+import { markEscrowsPending } from "./infinifi/escrowSet.js";
 import { addr, eventCore, eventId } from "./eventCore.js";
 
 const SECONDS_PER_DAY = 86_400;
@@ -673,7 +675,20 @@ indexer.onEvent({ contract: "YearnReferralWrapper", event: "ReferralDeposit" }, 
 // ─── Unified Timelock Handlers ───────────────────────────────────────────────
 // All timelock events are mapped into a single TimelockEvent entity.
 
+// InfiniFi: an addFarms queued in a timelock registers its maturity escrows now
+// (inactive until FarmsAdded), in case the execution's input lacks the farm list.
+indexer.contractRegister({ contract: "TimelockController", event: "CallScheduled" }, async ({ event, context }) => {
+  const { target, data } = event.params;
+  for (const escrow of scheduledMaturityEscrows(event.chainId, event.block.number, target, data)) {
+    context.chain.InfinifiEscrow.add(escrow);
+  }
+});
+
 indexer.onEvent({ contract: "TimelockController", event: "CallScheduled" }, async ({ event, context }) => {
+  await markEscrowsPending(
+    scheduledMaturityEscrows(event.chainId, event.block.number, event.params.target, event.params.data),
+    context,
+  );
   const entity: TimelockEvent = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     timelockAddress: getAddress(event.srcAddress),

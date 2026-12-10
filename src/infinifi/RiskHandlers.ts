@@ -1,5 +1,5 @@
 import { indexer } from "envio";
-import type { InfinifiRiskEvent } from "envio";
+import type { EffectCaller, InfinifiRiskEvent } from "envio";
 import { keccak256, toHex } from "viem";
 import { eventCore } from "../eventCore.js";
 import {
@@ -11,7 +11,7 @@ import {
   normalizeAddress,
   rememberedEscrowAddresses,
 } from "./escrowSet.js";
-import { FARM_REGISTRY, escrowsAt, isMaturityFarmType } from "./FarmRegistry.js";
+import { FARM_REGISTRY, escrowsAt, isMaturityFarmType, maturityEscrowsEffect } from "./FarmRegistry.js";
 
 const TIMELOCK_ROLE_SENDERS = new Set([
   "0x3d18480cc32b6ab3b833dcabd80e76cfd41c48a9", // 7-day governance timelock
@@ -95,6 +95,7 @@ indexer.onEvent({ contract: "InfinifiOutlandVault", event: "PortalUpdate" }, asy
 });
 
 type EscrowSetContext = {
+  effect: EffectCaller;
   InfinifiEscrowDirectory: {
     get: (id: string) => Promise<{ addresses: string } | undefined>;
     set: (row: { id: string; addresses: string }) => void;
@@ -107,7 +108,7 @@ type EscrowSetContext = {
 
 async function syncEscrowSet(blockNumber: bigint, farmType: bigint | number, context: EscrowSetContext): Promise<void> {
   if (!isMaturityFarmType(farmType)) return;
-  const current = await escrowsAt(blockNumber, farmType);
+  const current = await context.effect(maturityEscrowsEffect, blockNumber);
   const directory = await context.InfinifiEscrowDirectory.get(ESCROW_DIRECTORY_ID);
   const updates = escrowStatusUpdates(
     [...configuredEscrowAddresses(), ...rememberedEscrowAddresses(directory?.addresses)],

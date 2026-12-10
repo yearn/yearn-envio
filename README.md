@@ -86,6 +86,7 @@ Copy `.env.example` to `.env` and fill in values as needed:
 - `ENVIO_THROTTLE_LIVE_METRICS_BENCHMARK_INTERVAL_MILLIS=1000`
 - `ENVIO_THROTTLE_JSON_FILE_BENCHMARK_INTERVAL_MILLIS=500`
 - `RPC_URL` (global override), or chain-specific `RPC_URL_ETHEREUM`, `RPC_URL_BASE`, `RPC_URL_ARBITRUM`, `RPC_URL_POLYGON`
+- `ENVIO_RPC_URL_ETHEREUM` (or `ENVIO_RPC_URL`): an Ethereum archive RPC with `eth_call`. InfiniFi reads FarmRegistry and each farm's escrow at the `FarmsAdded`/`FarmsRemoved` block through an Envio Effect. HyperSync and HyperRPC do not serve `eth_call`, so Envio has no RPC of its own to use for this. The indexer loads without the variable, but it stops with an error the first time it processes a maturity-farm `FarmsAdded`/`FarmsRemoved` event.
 
 ### Render
 

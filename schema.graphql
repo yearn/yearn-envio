@@ -1228,6 +1228,40 @@ type TimelockEvent {
   votesAgainst: BigInt
 }
 
+# Mainnet InfiniFi loss, oracle and Outland reports.
+type InfinifiRiskEvent {
+  id: ID!
+  chainId: Int! @index
+  blockNumber: Int! @index
+  blockTimestamp: Int! @index
+  blockHash: String!
+  transactionHash: String! @index
+  transactionIndex: Int!
+  transactionFrom: String
+  logIndex: Int!
+  eventName: String! @index
+  # The Accounting or PortalHub address scopes dynamically registered emitters.
+  scopeAddress: String! @index
+  contractAddress: String! @index
+  amount: BigInt
+  epoch: BigInt
+  oldAssets: BigInt
+  newAssets: BigInt
+  price: BigInt
+  account: String
+  positionTimestamp: BigInt
+}
+
+type InfinifiEscrowStatus {
+  id: ID!
+  active: Boolean!
+}
+
+type InfinifiEscrowDirectory {
+  id: ID!
+  addresses: String!
+}
+
 type ThreeJaneBorrowerMarket {
   id: ID!
   morphoCreditAddress: String! @index

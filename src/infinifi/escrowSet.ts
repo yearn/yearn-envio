@@ -28,13 +28,9 @@ export function rememberedEscrowAddresses(raw: string | undefined): string[] {
   return uniqueAddresses(parseAddressJson(raw, "InfiniFi escrow directory is corrupt"));
 }
 
-export function escrowStatusUpdates(
-  known: readonly string[],
-  current: readonly string[],
-): { id: string; active: boolean }[] {
-  const active = new Set(current.map(normalizeAddress));
-  const ids = new Set<string>([...known.map(normalizeAddress), ...active]);
-  return [...ids].sort().map((id) => ({ id, active: active.has(id) }));
+/** Status rows for escrows whose farms were just added (active) or removed (inactive). */
+export function escrowChangeUpdates(escrows: readonly string[], active: boolean): { id: string; active: boolean }[] {
+  return uniqueAddresses(escrows).map((id) => ({ id, active }));
 }
 
 export function directoryValue(ids: readonly string[]): string {
@@ -59,4 +55,24 @@ function parseAddressJson(raw: string, message: string): string[] {
 
 function uniqueAddresses(values: readonly string[]): string[] {
   return [...new Set(values.map(normalizeAddress))].sort();
+}
+
+type EscrowStatusStore = {
+  InfinifiEscrowStatus: {
+    get: (id: string) => Promise<{ active: boolean } | undefined>;
+    set: (row: { id: string; active: boolean }) => void;
+  };
+};
+
+/**
+ * Escrows registered ahead of their FarmsAdded start inactive, so their events are
+ * not recorded before the farm is in the registry. Snapshot escrows and escrows
+ * that already have a status keep it.
+ */
+export async function markEscrowsPending(escrows: readonly string[], context: EscrowStatusStore): Promise<void> {
+  const configured = new Set(configuredEscrowAddresses());
+  for (const id of uniqueAddresses(escrows)) {
+    if (configured.has(id) || (await context.InfinifiEscrowStatus.get(id))) continue;
+    context.InfinifiEscrowStatus.set({ id, active: false });
+  }
 }

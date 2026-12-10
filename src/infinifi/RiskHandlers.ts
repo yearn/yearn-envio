@@ -1,5 +1,5 @@
 import { indexer } from "envio";
-import type { EffectCaller, InfinifiRiskEvent } from "envio";
+import type { InfinifiRiskEvent } from "envio";
 import { keccak256, toHex } from "viem";
 import { eventCore } from "../eventCore.js";
 import {
@@ -7,11 +7,18 @@ import {
   configuredEscrowAddresses,
   directoryValue,
   escrowIsWatched,
-  escrowStatusUpdates,
+  escrowChangeUpdates,
   normalizeAddress,
   rememberedEscrowAddresses,
 } from "./escrowSet.js";
-import { FARM_REGISTRY, escrowsAt, isMaturityFarmType, maturityEscrowsEffect } from "./FarmRegistry.js";
+import {
+  FARM_REGISTRY,
+  escrowOfFarm,
+  farmListCall,
+  farmListTopic,
+  farmsMatchingTopic,
+  isMaturityFarmType,
+} from "./FarmRegistry.js";
 
 const TIMELOCK_ROLE_SENDERS = new Set([
   "0x3d18480cc32b6ab3b833dcabd80e76cfd41c48a9", // 7-day governance timelock
@@ -95,7 +102,6 @@ indexer.onEvent({ contract: "InfinifiOutlandVault", event: "PortalUpdate" }, asy
 });
 
 type EscrowSetContext = {
-  effect: EffectCaller;
   InfinifiEscrowDirectory: {
     get: (id: string) => Promise<{ addresses: string } | undefined>;
     set: (row: { id: string; addresses: string }) => void;
@@ -106,18 +112,54 @@ type EscrowSetContext = {
   };
 };
 
-async function syncEscrowSet(blockNumber: bigint, farmType: bigint | number, context: EscrowSetContext): Promise<void> {
-  if (!isMaturityFarmType(farmType)) return;
-  const current = await context.effect(maturityEscrowsEffect, blockNumber);
+type FarmListEvent = {
+  params: { farmType: bigint; farms: unknown };
+  transaction: { input: string };
+  block: { number: number };
+};
+
+type ScheduledCallContext = {
+  log: { error: (message: string) => void };
+  TimelockEvent: {
+    getWhere: (filter: { target: { _eq: string } }) => Promise<
+      readonly { chainId: number; blockNumber: number; eventName: string; data?: string | undefined }[]
+    >;
+  };
+};
+
+/**
+ * Farms named by a maturity-type FarmsAdded/FarmsRemoved event, or undefined when
+ * no Envio-indexed data names them. The transaction input covers direct, Safe,
+ * MultiSend and timelock calls; a list a contract assembled on-chain is found in
+ * the timelock CallScheduled that queued it (stored as TimelockEvent rows).
+ */
+async function maturityFarms(event: FarmListEvent, context: ScheduledCallContext): Promise<string[] | undefined> {
+  if (!isMaturityFarmType(event.params.farmType)) return [];
+  // Envio hands an indexed dynamic array over as its topic hash.
+  const topic = String(event.params.farms).toLowerCase();
+  const fromInput = farmsMatchingTopic(event.transaction.input, topic);
+  if (fromInput) return fromInput;
+  const scheduled = await context.TimelockEvent.getWhere({ target: { _eq: FARM_REGISTRY } });
+  for (const row of scheduled) {
+    if (row.chainId !== 1 || row.eventName !== "CallScheduled" || row.blockNumber > event.block.number) continue;
+    const call = row.data ? farmListCall(row.data) : undefined;
+    if (call && farmListTopic(call.farms) === topic) return call.farms;
+  }
+  return undefined;
+}
+
+async function setEscrowsActive(farms: readonly string[], active: boolean, context: EscrowSetContext): Promise<void> {
+  if (!farms.length) return;
   const directory = await context.InfinifiEscrowDirectory.get(ESCROW_DIRECTORY_ID);
-  const updates = escrowStatusUpdates(
-    [...configuredEscrowAddresses(), ...rememberedEscrowAddresses(directory?.addresses)],
-    current,
-  );
+  const updates = escrowChangeUpdates(farms.map(escrowOfFarm), active);
   for (const update of updates) context.InfinifiEscrowStatus.set(update);
   context.InfinifiEscrowDirectory.set({
     id: ESCROW_DIRECTORY_ID,
-    addresses: directoryValue(updates.map((update) => update.id)),
+    addresses: directoryValue([
+      ...configuredEscrowAddresses(),
+      ...rememberedEscrowAddresses(directory?.addresses),
+      ...updates.map((update) => update.id),
+    ]),
   });
 }
 
@@ -132,18 +174,44 @@ async function recordEscrow(
   context.InfinifiRiskEvent.set(riskEvent(event, eventName, FARM_REGISTRY, values));
 }
 
-indexer.contractRegister({ contract: "InfinifiFarmRegistry", event: "FarmsAdded" }, async ({ event, context }) => {
-  const escrows = await escrowsAt(BigInt(event.block.number), event.params.farmType);
-  for (const escrow of escrows) context.chain.InfinifiEscrow.add(escrow);
-});
+indexer.contractRegister(
+  { contract: "InfinifiFarmRegistry", event: "FarmsAdded", fields: { transaction: ["input"] } },
+  async ({ event, context }) => {
+    // A list built on-chain is not in the input; its escrows were registered when
+    // the timelock call was scheduled (see scheduledMaturityEscrows).
+    if (!isMaturityFarmType(event.params.farmType)) return;
+    const farms = farmsMatchingTopic(event.transaction.input, String(event.params.farms)) ?? [];
+    for (const farm of farms) context.chain.InfinifiEscrow.add(escrowOfFarm(farm));
+  },
+);
 
-indexer.onEvent({ contract: "InfinifiFarmRegistry", event: "FarmsAdded" }, async ({ event, context }) => {
-  await syncEscrowSet(BigInt(event.block.number), event.params.farmType, context);
-});
+indexer.onEvent(
+  { contract: "InfinifiFarmRegistry", event: "FarmsAdded", fields: { transaction: ["input"] } },
+  async ({ event, context }) => {
+    const farms = await maturityFarms(event, context);
+    if (!farms) {
+      throw new Error(
+        `InfiniFi FarmsAdded in ${event.transaction.hash ?? `block ${event.block.number}`}: no indexed data names the farms behind hash ${String(event.params.farms)}.`,
+      );
+    }
+    await setEscrowsActive(farms, true, context);
+  },
+);
 
-indexer.onEvent({ contract: "InfinifiFarmRegistry", event: "FarmsRemoved" }, async ({ event, context }) => {
-  await syncEscrowSet(BigInt(event.block.number), event.params.farmType, context);
-});
+indexer.onEvent(
+  { contract: "InfinifiFarmRegistry", event: "FarmsRemoved", fields: { transaction: ["input"] } },
+  async ({ event, context }) => {
+    const farms = await maturityFarms(event, context);
+    if (!farms) {
+      // Fails open: the escrows stay watched, so nothing is missed, only possibly over-reported.
+      context.log.error(
+        `InfiniFi FarmsRemoved at block ${event.block.number}: no indexed data names the farms behind hash ${String(event.params.farms)}; escrows stay watched.`,
+      );
+      return;
+    }
+    await setEscrowsActive(farms, false, context);
+  },
+);
 
 indexer.onEvent({ contract: "InfinifiCore", event: "RoleGranted" }, async ({ event, context }) => {
   if (

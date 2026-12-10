@@ -182,6 +182,56 @@ contracts:
       - event: "UpdateMinimumTotalIdle(uint256 minimum_total_idle)"
       - event: "UpdateProfitMaxUnlockTime(uint256 profit_max_unlock_time)"
       - event: "Shutdown()"
+  - name: InfinifiCore
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "RoleGranted(bytes32 indexed role, address indexed account, address indexed sender)"
+      - event: "RoleRevoked(bytes32 indexed role, address indexed account, address indexed sender)"
+  - name: InfinifiFarmRegistry
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "FarmsAdded(uint256 indexed timestamp, uint256 farmType, address[] indexed farms)"
+      - event: "FarmsRemoved(uint256 indexed timestamp, uint256 farmType, address[] indexed farms)"
+  - name: InfinifiEmergencyWithdrawal
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "EmergencyWithdraw(uint256 indexed timestamp, address farm, uint256 amount)"
+  - name: InfinifiPausable
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "Paused(address account)"
+      - event: "Unpaused(address account)"
+  - name: InfinifiEscrow
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "TokensSent(uint256 indexed timestamp, address farm, address receiver, uint256 amount)"
+      - event: "TokensWithdrawn(uint256 indexed timestamp, address farm, address receiver, uint256 amount)"
+      - event: "TotalAssetsUpdated(uint256 indexed timestamp, address receiver, uint256 oldAssets, uint256 newAssets)"
+      - event: "CallSuccess(uint256 indexed timestamp, address target, bytes data)"
+      - event: "WhitelistUpdated(uint256 indexed timestamp, address target, bool enabled)"
+  - name: InfinifiLockingController
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "LossesApplied(uint256 indexed timestamp, uint256 amount)"
+  - name: InfinifiUnwindingModule
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "CriticalLoss(uint256 indexed timestamp, uint256 amount)"
+      - event: "UnwindingStarted(uint256 indexed timestamp, address user, uint256 receiptTokens, uint32 unwindingEpochs, uint256 rewardWeight)"
+      - event: "UnwindingCanceled(uint256 indexed timestamp, address user, uint256 startUnwindingTimestamp, uint32 newUnwindingEpochs)"
+      - event: "Withdrawal(uint256 indexed timestamp, uint256 startUnwindingTimestamp, address user)"
+  - name: InfinifiStakedToken
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "VaultLoss(uint256 indexed timestamp, uint256 epoch, uint256 assets)"
+  - name: InfinifiPriceOracle
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "PriceSet(uint256 indexed timestamp, uint256 price)"
+  - name: InfinifiOutlandVault
+    handler: src/infinifi/RiskHandlers.ts
+    events:
+      - event: "PortalUpdate(uint256 indexed timestamp, uint256 oldAssets, uint256 newAssets)"
   - name: TimelockController
     handler: src/EventHandlers.ts
     events:
@@ -1062,6 +1112,57 @@ chains:
           - "0xFe8A3837cFf919C800bdC5d1ac6136F84497d679" # yvUNI - UNI yVault (retired) [hidden]
           - "0xfF11566C1Bfe3c625804c9cd707dD2f36797BF1D" # yvCurve-cvxPRISMA-f - Curve cvxPRISMA Factory yVault (retired)
           - "0xFffE4eE5D8BdFE534F6df350c36842be9652B0c5" # yvCurve-ynRWAx-OUSD-f - Curve ynRWAx-OUSD Factory yVault
+      # State at block 26594126. Indexing starts at the next block.
+      - name: InfinifiCore
+        start_block: 26594127
+        address:
+          - "0xF6d48735EcCf12bDC1DF2674b1ce3fcb3bD25490"
+      - name: InfinifiFarmRegistry
+        start_block: 26594127
+        address:
+          - "0xF5f2718708f471e43968271956CC01aaA8c46119"
+      - name: InfinifiEmergencyWithdrawal
+        start_block: 26594127
+        address:
+          - "0xa406aFC7967C63C5c454AD1f0e0dB9a761fe26e9"
+      - name: InfinifiPausable
+        start_block: 26594127
+        address:
+          - "0xDBDC1Ef57537E34680B898E1FEBD3D68c7389bCB" # siUSD vault withdrawals and redemptions
+          - "0x3f04b65Ddbd87f9CE0A2e7Eb24d80e7fb87625b5" # Gateway unstake
+      - name: InfinifiEscrow
+        start_block: 26594127
+        address:
+          - "0x1532f095F8daa79d22a2475FD50c7109add394bB" # New Silver
+          - "0x1B3A2680713Aa1CdAE1403F7D2B1D5E936d9927C"
+          - "0x238C9C4A76F360F65e9A0Db95CC3B1C87b192779"
+          - "0x36Af17FB7818C1c611340cAAAe6adbB7B72a8452"
+          - "0x4a17ed3Fb3D8768B2A05Db6F1d1CFAE108c6Be44" # JetStream
+          - "0x6439eb9DADC7977BC1ADC027B10Fb1749AF869A5" # New Silver 2
+          - "0x7912Eaff92B2f5Bc64Cdd21C76d79FFC12eA855E" # GDADF
+          - "0x868C82b7BAa3675F9Da1404510DB60c1f6A7741A" # Genesis
+          - "0x88026cd3A7f9Ea4232db0Bc77dAEeeDe3e79C927" # mF-ONE
+      - name: InfinifiLockingController
+        start_block: 26594127
+        address:
+          - "0x1d95cC100D6Cd9C7BbDbD7Cb328d99b3D6037fF7"
+      - name: InfinifiUnwindingModule
+        start_block: 26594127
+        address:
+          - "0x7092A43aE5407666C78dBEa657a1891f42b3dFcc"
+      - name: InfinifiStakedToken
+        start_block: 26594127
+        address:
+          - "0xDBDC1Ef57537E34680B898E1FEBD3D68c7389bCB"
+      - name: InfinifiPriceOracle
+        start_block: 26594127
+        address:
+          - "0x8ABc952f91dB6695E765744ae340BC5eA4B344c1"
+      - name: InfinifiOutlandVault
+        start_block: 26594127
+        address:
+          - "0x4197F2ADFCe9fDeB36B02e96737Ddf646C841e45" # Base
+          - "0x77776F422B7EB0A95ccD35fBd088A5957D4408eA" # Monad
       - name: TimelockController
         address:
           - "0xd8236031d8279d82e615af2bfab5fc0127a329ab" # CAP TimelockController

@@ -488,6 +488,7 @@ chains:
           - "0x444045c5C13C246e117eD36437303cac8E250aB0"
           - "0x5577EdcB8A856582297CdBbB07055E6a6E38eb5f"
           - "0x770D0d1Fb036483Ed4AbB6d53c1C88fb277D812F"
+          - "0x310aC28ACF5E514abDbFF9Ab25e21f1bfe22bcAC"
       - name: YearnV3RoleManagerFactory
         address:
           - "0xca12459a931643BF28388c67639b3F352fe9e5Ce"
@@ -1321,6 +1322,7 @@ chains:
           - "0x444045c5C13C246e117eD36437303cac8E250aB0"
           - "0x5577EdcB8A856582297CdBbB07055E6a6E38eb5f"
           - "0x770D0d1Fb036483Ed4AbB6d53c1C88fb277D812F"
+          - "0x310aC28ACF5E514abDbFF9Ab25e21f1bfe22bcAC"
       - name: YearnV3Strategy
         address: []
       - name: YearnV3SplitterFactory
@@ -1504,6 +1506,7 @@ chains:
           - "0x444045c5C13C246e117eD36437303cac8E250aB0"
           - "0x5577EdcB8A856582297CdBbB07055E6a6E38eb5f"
           - "0x770D0d1Fb036483Ed4AbB6d53c1C88fb277D812F"
+          - "0x310aC28ACF5E514abDbFF9Ab25e21f1bfe22bcAC"
       - name: DebtAllocatorFactory
         address:
           - "0xfCF8c7C43dedd567083B422d6770F23B78D15BDe"
@@ -1685,6 +1688,7 @@ chains:
         address:
           - "0x0BA5E8eAAb5F17318dB93292BA394F87EF7C3c54" # Juiced staking registry
           - "0xB6bdd1DbB9961F12e73aC3692ea24cdBA36A0B6C" # V3 staking registry
+          - "0x26d8EA1d8759d0F9abBcf8181b1fD5D3635daD69" # Kong V3 staking registry
       - name: YearnV3Registry
         address:
           - "0x0377b4daDDA86C89A0091772B79ba67d0E5F7198"
@@ -1696,6 +1700,7 @@ chains:
           - "0x444045c5C13C246e117eD36437303cac8E250aB0"
           - "0x5577EdcB8A856582297CdBbB07055E6a6E38eb5f"
           - "0x770D0d1Fb036483Ed4AbB6d53c1C88fb277D812F"
+          - "0x310aC28ACF5E514abDbFF9Ab25e21f1bfe22bcAC"
       - name: YearnV3Strategy
         address: []
       - name: YearnV3SplitterFactory
@@ -1843,6 +1848,7 @@ chains:
           - "0x444045c5C13C246e117eD36437303cac8E250aB0"
           - "0x5577EdcB8A856582297CdBbB07055E6a6E38eb5f"
           - "0x770D0d1Fb036483Ed4AbB6d53c1C88fb277D812F"
+          - "0x310aC28ACF5E514abDbFF9Ab25e21f1bfe22bcAC"
       - name: DebtAllocatorFactory
         address:
           - "0x0D1F62247035BBFf16742B0f31e8e2Af3aCd6e67"
@@ -1960,6 +1966,7 @@ chains:
       - name: YearnV3VaultFactory
         address:
           - "0x770D0d1Fb036483Ed4AbB6d53c1C88fb277D812F"
+          - "0x310aC28ACF5E514abDbFF9Ab25e21f1bfe22bcAC"
       - name: YearnV3RoleManagerFactory
         address:
           - "0xca12459a931643BF28388c67639b3F352fe9e5Ce"

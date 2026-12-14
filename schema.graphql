@@ -533,6 +533,7 @@ type V2StrategyReported {
   totalDebt: BigInt!
   debtAdded: BigInt!
   debtRatio: BigInt!
+  legacy: Boolean!
 }
 
 type V2FeeReport {
@@ -583,6 +584,23 @@ type V2StrategyAdded {
   debtRatio: BigInt!
   minDebtPerHarvest: BigInt!
   maxDebtPerHarvest: BigInt!
+  performanceFee: BigInt!
+}
+
+type V2StrategyAddedLegacy {
+  id: ID!
+  vaultAddress: String! @index
+  chainId: Int! @index
+  blockNumber: Int! @index
+  blockTimestamp: Int! @index
+  blockHash: String!
+  transactionHash: String! @index
+  transactionIndex: Int!
+  transactionFrom: String @index
+  logIndex: Int!
+  strategy: String! @index
+  debtRatio: BigInt!
+  rateLimit: BigInt!
   performanceFee: BigInt!
 }
 

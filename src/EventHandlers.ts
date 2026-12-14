@@ -48,6 +48,7 @@ import type {
   V2RegistryNewExperimentalVault,
   V2RegistryNewVault,
   V2StrategyAdded,
+  V2StrategyAddedLegacy,
   V2StrategyAddedToQueue,
   V2StrategyHarvested,
   V2StrategyMigrated,
@@ -1091,6 +1092,7 @@ indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyReported" }, async (
     totalDebt: event.params.totalDebt,
     debtAdded: event.params.debtAdded,
     debtRatio: event.params.debtRatio,
+    legacy: false,
   };
   context.V2StrategyReported.set(entity);
 });
@@ -1116,6 +1118,7 @@ indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyReportedLegacy" }, a
     totalDebt: event.params.totalDebt,
     debtAdded: event.params.debtAdded,
     debtRatio: event.params.debtRatio,
+    legacy: true,
   };
   context.V2StrategyReported.set(entity);
 });
@@ -1166,6 +1169,30 @@ indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyAdded" }, async ({ e
     performanceFee: event.params.performanceFee,
   };
   context.V2StrategyAdded.set(entity);
+});
+
+indexer.contractRegister({ contract: "YearnV2Vault", event: "StrategyAddedLegacy" }, async ({ event, context }) => {
+  context.chain.YearnV2Strategy.add(getAddress(event.params.strategy));
+});
+
+indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyAddedLegacy" }, async ({ event, context }) => {
+  const entity: V2StrategyAddedLegacy = {
+    id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
+    vaultAddress: getAddress(event.srcAddress),
+    chainId: event.chainId,
+    blockNumber: event.block.number,
+    blockTimestamp: event.block.timestamp,
+    blockHash: event.block.hash,
+    transactionHash: event.transaction.hash,
+    transactionIndex: event.transaction.transactionIndex,
+    transactionFrom: addr(event.transaction.from),
+    logIndex: event.logIndex,
+    strategy: getAddress(event.params.strategy),
+    debtRatio: event.params.debtRatio,
+    rateLimit: event.params.rateLimit,
+    performanceFee: event.params.performanceFee,
+  };
+  context.V2StrategyAddedLegacy.set(entity);
 });
 
 indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyUpdateDebtRatio" }, async ({ event, context }) => {
@@ -1955,6 +1982,25 @@ indexer.onEvent({ contract: "YearnV3Strategy", event: "Reported" }, async ({ eve
     performanceFees: event.params.performanceFees,
   };
   context.V3StrategyReported.set(entity);
+});
+
+indexer.onEvent({ contract: "YearnV3Strategy", event: "Transfer" }, async ({ event, context }) => {
+  const entity: Transfer = {
+    id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
+    vaultAddress: getAddress(event.srcAddress),
+    chainId: event.chainId,
+    blockNumber: event.block.number,
+    blockTimestamp: event.block.timestamp,
+    blockHash: event.block.hash,
+    transactionHash: event.transaction.hash,
+    transactionIndex: event.transaction.transactionIndex,
+    transactionFrom: getAddress(event.transaction.from ?? event.params.from),
+    logIndex: event.logIndex,
+    sender: getAddress(event.params.from),
+    receiver: getAddress(event.params.to),
+    value: event.params.value,
+  };
+  context.Transfer.set(entity);
 });
 
 indexer.onEvent({ contract: "YearnV3Strategy", event: "StrategyShutdown" }, async ({ event, context }) => {

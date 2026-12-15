@@ -368,10 +368,6 @@ indexer.onEvent({ contract: "YearnV3Vault", event: "DebtPurchased" }, async ({ e
   context.DebtPurchased.set(entity);
 });
 
-indexer.contractRegister({ contract: "YearnV3Vault", event: "StrategyChanged" }, async ({ event, context }) => {
-  context.chain.YearnV3Strategy.add(getAddress(event.params.strategy));
-});
-
 indexer.onEvent({ contract: "YearnV3Vault", event: "StrategyChanged" }, async ({ event, context }) => {
   const entity: StrategyChanged = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
@@ -2001,6 +1997,33 @@ indexer.onEvent({ contract: "YearnV3Strategy", event: "Transfer" }, async ({ eve
     value: event.params.value,
   };
   context.Transfer.set(entity);
+});
+
+indexer.onEvent({ contract: "YearnV3Strategy", event: "Deposit" }, async ({ event, context }) => {
+  const entity: Deposit = {
+    ...eventCore(event),
+    transactionFrom: getAddress(event.transaction.from ?? event.params.caller),
+    vaultAddress: getAddress(event.srcAddress),
+    sender: getAddress(event.params.caller),
+    owner: getAddress(event.params.owner),
+    assets: event.params.assets,
+    shares: event.params.shares,
+  };
+  context.Deposit.set(entity);
+});
+
+indexer.onEvent({ contract: "YearnV3Strategy", event: "Withdraw" }, async ({ event, context }) => {
+  const entity: Withdraw = {
+    ...eventCore(event),
+    transactionFrom: getAddress(event.transaction.from ?? event.params.caller),
+    vaultAddress: getAddress(event.srcAddress),
+    sender: getAddress(event.params.caller),
+    receiver: getAddress(event.params.receiver),
+    owner: getAddress(event.params.owner),
+    assets: event.params.assets,
+    shares: event.params.shares,
+  };
+  context.Withdraw.set(entity);
 });
 
 indexer.onEvent({ contract: "YearnV3Strategy", event: "StrategyShutdown" }, async ({ event, context }) => {

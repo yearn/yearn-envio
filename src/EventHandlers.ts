@@ -2034,6 +2034,23 @@ indexer.onEvent({ contract: "YearnV3Strategy", event: "StrategyShutdown" }, asyn
   context.V3StrategyShutdown.set(entity);
 });
 
+indexer.onEvent({ contract: "YearnV3Strategy", event: "UpdateProfitMaxUnlockTime" }, async ({ event, context }) => {
+  const entity: UpdateProfitMaxUnlockTime = {
+    id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
+    vaultAddress: getAddress(event.srcAddress),
+    chainId: event.chainId,
+    blockNumber: event.block.number,
+    blockTimestamp: event.block.timestamp,
+    blockHash: event.block.hash,
+    transactionHash: event.transaction.hash,
+    transactionIndex: event.transaction.transactionIndex,
+    transactionFrom: addr(event.transaction.from),
+    logIndex: event.logIndex,
+    profit_max_unlock_time: event.params.newProfitMaxUnlockTime,
+  };
+  context.UpdateProfitMaxUnlockTime.set(entity);
+});
+
 // Initialization is emitted by the strategy itself, before its address is known.
 indexer.contractRegister(
   { contract: "YearnV3Strategy", event: "NewTokenizedStrategy", wildcard: true },

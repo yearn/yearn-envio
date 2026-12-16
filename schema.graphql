@@ -1608,3 +1608,13 @@ type CurationVault {
   vaultVersion: Int!
   createdBlock: Int!
 }
+
+# One row per dynamically registered Yearn contract. Events the address emitted
+# at or before registrationBlock may be missing: read those from RPC.
+type WatchedContract {
+  id: ID!
+  chainId: Int! @index
+  address: String! @index
+  contractName: String!
+  registrationBlock: Int!
+}

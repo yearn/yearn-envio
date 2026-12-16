@@ -9,6 +9,7 @@ import {
 } from "./normalization.js";
 
 import { isAllocationChain, isNonzeroAddress } from "./chains.js";
+import { watch } from "../eventCore.js";
 const SHARED_ALLOCATOR_IMPLEMENTATION = "0xa47eb754d44339b5dedcf4d804428708857e7899";
 const SHARED_ALLOCATOR_IMPLEMENTATION_CODE_HASH =
   "0x633feca48437476cbe24af9ab15fdfcc340d52c48889c21d0ddf2b4f000c13a7";
@@ -279,6 +280,7 @@ indexer.onEvent(
   { contract: "SharedDebtAllocatorFactory", event: "NewDebtAllocator" },
   async ({ event, context }) => {
     if (!isAllocationChain(event.chainId)) return;
+    if (isNonzeroAddress(event.params.allocator)) await watch(context, event, "AssignedDebtAllocator", event.params.allocator);
     const id = normalizedId(event);
     const allocatorAddress = lowerAddress(event.params.allocator);
     context.SharedNewDebtAllocator.set({
@@ -349,6 +351,7 @@ indexer.onEvent(
   { contract: "YearnV3Vault", event: "UpdateRoleManager" },
   async ({ event, context }) => {
     if (!isAllocationChain(event.chainId)) return;
+    if (isNonzeroAddress(event.params.role_manager)) await watch(context, event, "YearnV3RoleManager", event.params.role_manager);
     writeNormalized(event, context, event.srcAddress, "vault", serializers.vault.UpdateRoleManager, event.params, "event-source-vault");
   },
 );
@@ -397,6 +400,7 @@ indexer.onEvent(
   { contract: "YearnV3RoleManager", event: "UpdateDebtAllocator" },
   async ({ event, context }) => {
     if (!isAllocationChain(event.chainId)) return;
+    if (isNonzeroAddress(event.params.debtAllocator)) await watch(context, event, "AssignedDebtAllocator", event.params.debtAllocator);
     const id = normalizedId(event);
     context.V3RoleManagerUpdateDebtAllocator.set({
       ...rawEventCore(event),

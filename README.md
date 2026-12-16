@@ -194,6 +194,20 @@ The script now validates that the performance fee stays constant across the depo
 pnpm codegen
 ```
 
+### Watched contract coverage
+
+`WatchedContract` has one row per dynamically registered Yearn contract:
+`chainId`, `address` (EIP-55), `contractName` and `registrationBlock`. The
+indexer watches an address from the event that registered it and never
+backfills, so events the address emitted at or before `registrationBlock` may
+be missing. Consumers such as Kong read those from RPC and use this indexer
+after that block. Addresses listed in `config.yaml`, Morpho vaults and InfiniFi
+escrows have no row.
+
+When adding a `context.chain.<Contract>.add(address)` registration, call
+`watch(context, event, "<Contract>", address)` in the matching `onEvent`
+handler under the same condition.
+
 ### Curation discovery coverage
 
 Morpho V1/V2 factory creation events are indexed as `CurationFactoryEvent`.

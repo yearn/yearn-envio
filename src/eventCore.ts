@@ -1,4 +1,6 @@
+import type { WatchedContract } from "envio";
 import { getAddress } from "viem";
+import { isAllocationChain } from "./allocation/chains.js";
 
 export const addr = (a: string | undefined): string | undefined =>
   a ? getAddress(a) : undefined;
@@ -20,3 +22,22 @@ export const eventCore = (event: any) => ({
   transactionFrom: addr(event.transaction.from),
   logIndex: event.logIndex,
 });
+
+export const allocatorContract = (chainId: number): string =>
+  isAllocationChain(chainId) ? "AssignedDebtAllocator" : "DebtAllocator";
+
+// Call beside every `context.chain.<contractName>.add(address)`: the first
+// registration fixes the block this indexer watches the address from.
+export const watch = (
+  context: { WatchedContract: { getOrCreate: (entity: WatchedContract) => Promise<WatchedContract> } },
+  event: { chainId: number; block: { number: number } },
+  contractName: string,
+  address: string,
+) =>
+  context.WatchedContract.getOrCreate({
+    id: `${event.chainId}_${contractName}_${getAddress(address)}`,
+    chainId: event.chainId,
+    address: getAddress(address),
+    contractName,
+    registrationBlock: event.block.number,
+  });

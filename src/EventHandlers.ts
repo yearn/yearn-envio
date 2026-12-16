@@ -92,7 +92,7 @@ import { getAddress } from "viem";
 import "./allocation/AllocationHandlers.js";
 import { scheduledMaturityEscrows } from "./infinifi/FarmRegistry.js";
 import { markEscrowsPending } from "./infinifi/escrowSet.js";
-import { addr, eventCore, eventId } from "./eventCore.js";
+import { addr, allocatorContract, eventCore, eventId, watch } from "./eventCore.js";
 
 const SECONDS_PER_DAY = 86_400;
 const readPositiveIntEnv = (name: string, fallback: number): number => {
@@ -1147,6 +1147,7 @@ indexer.contractRegister({ contract: "YearnV2Vault", event: "StrategyAdded" }, a
 });
 
 indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyAdded" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV2Strategy", event.params.strategy);
   const entity: V2StrategyAdded = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     vaultAddress: getAddress(event.srcAddress),
@@ -1172,6 +1173,7 @@ indexer.contractRegister({ contract: "YearnV2Vault", event: "StrategyAddedLegacy
 });
 
 indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyAddedLegacy" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV2Strategy", event.params.strategy);
   const entity: V2StrategyAddedLegacy = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     vaultAddress: getAddress(event.srcAddress),
@@ -1242,6 +1244,7 @@ indexer.contractRegister({ contract: "YearnV2Vault", event: "StrategyMigrated" }
 });
 
 indexer.onEvent({ contract: "YearnV2Vault", event: "StrategyMigrated" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV2Strategy", event.params.newVersion);
   const entity: V2StrategyMigrated = {
     id: eventId(event),
     vaultAddress: getAddress(event.srcAddress),
@@ -1576,6 +1579,7 @@ indexer.contractRegister({ contract: "YearnStakingRegistry", event: "StakingPool
 });
 
 indexer.onEvent({ contract: "YearnStakingRegistry", event: "StakingPoolAdded" }, async ({ event, context }) => {
+  await watch(context, event, "YearnGauge", event.params.stakingPool);
   const entity: StakingPoolAdded = {
     id: eventId(event),
     registryAddress: getAddress(event.srcAddress),
@@ -1601,6 +1605,7 @@ indexer.contractRegister({ contract: "YearnStakingRegistryIndexed", event: "Stak
 
 indexer.onEvent({ contract: "YearnStakingRegistryIndexed", event: "StakingPoolAdded" }, 
   async ({ event, context }) => {
+    await watch(context, event, "YearnGauge", event.params.stakingPool);
     const entity: StakingPoolAdded = {
       id: eventId(event),
       registryAddress: getAddress(event.srcAddress),
@@ -1624,6 +1629,7 @@ indexer.contractRegister({ contract: "YearnVeyfiRegistry", event: "Register" }, 
 });
 
 indexer.onEvent({ contract: "YearnVeyfiRegistry", event: "Register" }, async ({ event, context }) => {
+  await watch(context, event, "YearnGauge", event.params.gauge);
   const entity: VeyfiGaugeRegistered = {
     id: eventId(event),
     registryAddress: getAddress(event.srcAddress),
@@ -1646,6 +1652,7 @@ indexer.contractRegister({ contract: "YearnV2Registry", event: "NewVault" }, asy
 });
 
 indexer.onEvent({ contract: "YearnV2Registry", event: "NewVault" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV2Vault", event.params.vault);
   const entity: V2RegistryNewVault = {
     id: eventId(event),
     registryAddress: getAddress(event.srcAddress),
@@ -1670,6 +1677,7 @@ indexer.contractRegister({ contract: "YearnV2Registry", event: "NewExperimentalV
 });
 
 indexer.onEvent({ contract: "YearnV2Registry", event: "NewExperimentalVault" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV2Vault", event.params.vault);
   const entity: V2RegistryNewExperimentalVault = {
     id: eventId(event),
     registryAddress: getAddress(event.srcAddress),
@@ -1694,6 +1702,7 @@ indexer.contractRegister({ contract: "YearnV2Registry2", event: "NewVault" }, as
 });
 
 indexer.onEvent({ contract: "YearnV2Registry2", event: "NewVault" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV2Vault", event.params.vault);
   const entity: V2Registry2NewVault = {
     id: eventId(event),
     registryAddress: getAddress(event.srcAddress),
@@ -1835,6 +1844,7 @@ indexer.contractRegister({ contract: "YearnV3Registry", event: "NewEndorsedVault
 });
 
 indexer.onEvent({ contract: "YearnV3Registry", event: "NewEndorsedVault" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV3Vault", event.params.vault);
   const entity: V3RegistryNewEndorsedVault = {
     id: eventId(event),
     registryAddress: getAddress(event.srcAddress),
@@ -1859,6 +1869,7 @@ indexer.contractRegister({ contract: "YearnV3VaultFactory", event: "NewVault" },
 });
 
 indexer.onEvent({ contract: "YearnV3VaultFactory", event: "NewVault" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV3Vault", event.params.vault_address);
   const entity: V3VaultFactoryNewVault = {
     id: eventId(event),
     factoryAddress: getAddress(event.srcAddress),
@@ -1881,6 +1892,7 @@ indexer.contractRegister({ contract: "YearnV3RoleManagerFactory", event: "NewPro
 });
 
 indexer.onEvent({ contract: "YearnV3RoleManagerFactory", event: "NewProject" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV3RoleManager", event.params.roleManager);
   const entity: V3RoleManagerFactoryNewProject = {
     id: eventId(event),
     factoryAddress: getAddress(event.srcAddress),
@@ -1907,6 +1919,8 @@ indexer.contractRegister({ contract: "YearnV3RoleManager", event: "AddedNewVault
 });
 
 indexer.onEvent({ contract: "YearnV3RoleManager", event: "AddedNewVault" }, async ({ event, context }) => {
+  await watch(context, event, "YearnV3Vault", event.params.vault);
+  if (isNonzeroAddress(event.params.debtAllocator)) await watch(context, event, allocatorContract(event.chainId), event.params.debtAllocator);
   const entity: V3RoleManagerAddedNewVault = {
     id: eventId(event),
     roleManagerAddress: getAddress(event.srcAddress),
@@ -2066,6 +2080,7 @@ indexer.onEvent(
   async ({ event, context }) => {
     const strategyAddress = getAddress(event.srcAddress);
     if (strategyAddress !== getAddress(event.params.strategy)) return;
+    await watch(context, event, "YearnV3Strategy", strategyAddress);
     const entity: V3TokenizedStrategyDeployed = {
       ...eventCore(event),
       transactionTo: addr(event.transaction.to),
@@ -2107,6 +2122,8 @@ indexer.contractRegister({ contract: "YearnV3YieldSplitterFactory", event: "NewY
 
 indexer.onEvent({ contract: "YearnV3YieldSplitterFactory", event: "NewYieldSplitter" }, 
   async ({ event, context }) => {
+    await watch(context, event, "YearnV3Strategy", event.params.strategy);
+    await watch(context, event, "YearnV3Vault", event.params.vault);
     const entity: V3YieldSplitterNewYieldSplitter = {
       id: eventId(event),
       factoryAddress: getAddress(event.srcAddress),
@@ -2138,6 +2155,7 @@ indexer.contractRegister({ contract: "DebtAllocatorFactory", event: "NewDebtAllo
 });
 
 indexer.onEvent({ contract: "DebtAllocatorFactory", event: "NewDebtAllocator" }, async ({ event, context }) => {
+  if (isNonzeroAddress(event.params.allocator)) await watch(context, event, allocatorContract(event.chainId), event.params.allocator);
   const entity: NewDebtAllocator = {
     id: `${event.chainId}_${event.block.number}_${event.logIndex}`,
     factoryAddress: getAddress(event.srcAddress),

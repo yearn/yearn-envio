@@ -1270,16 +1270,6 @@ type InfinifiRiskEvent {
   positionTimestamp: BigInt
 }
 
-type InfinifiEscrowStatus {
-  id: ID!
-  active: Boolean!
-}
-
-type InfinifiEscrowDirectory {
-  id: ID!
-  addresses: String!
-}
-
 type ThreeJaneBorrowerMarket {
   id: ID!
   morphoCreditAddress: String! @index

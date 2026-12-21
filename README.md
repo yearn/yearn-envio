@@ -87,15 +87,6 @@ Copy `.env.example` to `.env` and fill in values as needed:
 - `ENVIO_THROTTLE_JSON_FILE_BENCHMARK_INTERVAL_MILLIS=500`
 - `RPC_URL` (global override), or chain-specific `RPC_URL_ETHEREUM`, `RPC_URL_BASE`, `RPC_URL_ARBITRUM`, `RPC_URL_POLYGON`
 
-### InfiniFi escrow discovery
-
-InfiniFi needs no RPC endpoint. `FarmsAdded`/`FarmsRemoved` index their farm list, so the log carries only its hash. The handlers recover the list from data Envio already indexes:
-
-- The transaction input (`fields: { transaction: ["input"] }`). Any call that passes the list on keeps its 32-byte words together: direct `addFarms`/`removeFarms`, a timelock `executeBatch`, a Safe or MultiSend, or `MaturedFarmCleaner.removeMaturedFarm`. A run whose keccak256 equals the topic is the list.
-- If the list was built on-chain, the timelock `CallScheduled` row (`TimelockEvent`) that queued the call.
-
-Each maturity escrow is `new RWAEscrow(...)` in its farm's constructor, so its address is the farm's CREATE address at nonce 1. Escrows are registered as `InfinifiEscrow` dynamic contracts. Maturity farms without an escrow have nothing at that address, so the registration stays empty. If an added list cannot be recovered, the indexer stops with an error. If a removed list cannot be recovered, it logs an error and keeps watching those escrows.
-
 ### Render
 
 `render.yaml` now sets the Envio runtime vars that recent Envio versions require in production mode. The indexer also derives `HASURA_GRAPHQL_ENDPOINT` from `HASURA_SERVICE_HOST` and `HASURA_SERVICE_PORT`, so you should not need a manual post-deploy override in Render anymore. The only secrets you still need to provide in the Render dashboard are:
@@ -201,8 +192,8 @@ pnpm codegen
 indexer watches an address from the event that registered it and never
 backfills, so events the address emitted at or before `registrationBlock` may
 be missing. Consumers such as Kong read those from RPC and use this indexer
-after that block. Addresses listed in `config.yaml`, Morpho vaults and InfiniFi
-escrows have no row.
+after that block. Addresses listed in `config.yaml` and Morpho vaults have no
+row.
 
 When adding a `context.chain.<Contract>.add(address)` registration, call
 `watch(context, event, "<Contract>", address)` in the matching `onEvent`
